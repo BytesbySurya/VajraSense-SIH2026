@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VajraSense | Overview Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-main: #F8F9FA;
+            --sidebar-bg: #0f172a;
+            --panel-bg: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --brand-blue: #3b82f6;
+            --accent-red: #ef4444;
+            --accent-green: #10b981;
+            --warning: #f59e0b;
+        }
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-main); color: var(--text-dark); display: flex; height: 100vh; overflow: hidden; }
+        .sidebar { width: 260px; background-color: var(--sidebar-bg); padding: 25px 0; display: flex; flex-direction: column; }
+        .logo { font-size: 26px; font-weight: 800; padding: 0 25px 35px; letter-spacing: 1.5px; }
+        .logo .vajra { color: #ffffff; }
+        .logo .sense { color: var(--brand-blue); }
+        .nav-item { padding: 16px 25px; font-size: 15px; cursor: pointer; color: #94a3b8; display: flex; align-items: center; transition: 0.2s; }
+        .nav-item:hover { background-color: #1e293b; color: #fff; }
+        .nav-item.active { background-color: var(--brand-blue); color: #fff; border-left: 4px solid #fff; font-weight: 600; }
+        .main-content { flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .header { height: 75px; background-color: var(--panel-bg); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 35px; }
+        .search-bar { background-color: #f1f5f9; border: 1px solid var(--border-color); border-radius: 25px; padding: 10px 25px; width: 320px; outline: none; color: var(--text-muted); }
+        .dashboard-body { padding: 35px; overflow-y: auto; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; margin-bottom: 35px; }
+        .kpi-card { background: var(--panel-bg); border: 1px solid #f1f5f9; border-radius: 12px; padding: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .kpi-title { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; text-transform: uppercase; font-weight: 600; }
+        .kpi-value { font-size: 32px; font-weight: 800; color: var(--text-dark); margin-bottom: 12px; }
+        .delta-up { color: var(--accent-green); font-weight: 600; font-size: 13px; }
+        .chart-section { background: var(--panel-bg); padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 35px; height: 320px; display: flex; flex-direction: column; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .section-title { font-size: 18px; font-weight: 700; color: var(--text-dark); }
+        .canvas-container { flex-grow: 1; position: relative; width: 100%; height: 100%; }
+        .table-section { background: var(--panel-bg); padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .btn-toolbar button { padding: 10px 18px; border: none; background-color: #f1f5f9; border-radius: 6px; font-size: 13px; font-weight: 600; margin-left: 10px; color: var(--text-dark); cursor: pointer; }
+        .btn-toolbar button.primary { background-color: var(--brand-blue); color: #fff; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; padding: 15px; font-size: 13px; color: var(--text-muted); border-bottom: 2px solid var(--border-color); text-transform: uppercase; }
+        td { padding: 18px 15px; font-size: 14px; color: var(--text-dark); border-bottom: 1px solid #f1f5f9; font-weight: 500; }
+        .status-pill { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+        .status-green { background-color: #d1fae5; color: #047857; }
+        .status-yellow { background-color: #fef3c7; color: #b45309; }
+        .status-red { background-color: #fee2e2; color: #b91c1c; }
+        .conn-status { font-size: 12px; font-weight: bold; padding: 6px 14px; border-radius: 12px; }
+        .conn-live { background-color: #d1fae5; color: #047857; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo"><span class="vajra">VAJRA</span><span class="sense">SENSE</span></div>
+        <div class="nav-item active">Overview Platform</div>
+        <div class="nav-item">Risk Analytics</div>
+        <div class="nav-item">Node Network</div>
+        <div class="nav-item">Alert Reports</div>
+        <div class="nav-item">System Settings</div>
+    </div>
+    <div class="main-content">
+        <div class="header">
+            <input type="text" class="search-bar" placeholder="Search sensor nodes, regions, or alerts...">
+            <span id="connection-indicator" class="conn-status conn-live">Live Simulation Mode</span>
+        </div>
+        <div class="dashboard-body">
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-title">Active Field Nodes</div>
+                    <div class="kpi-value">124</div>
+                    <div class="kpi-delta delta-up">↑ 100% Online (Mesh)</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-title">Real-Time Risk Score</div>
+                    <div class="kpi-value" id="kpi-risk">82</div>
+                    <div class="kpi-delta delta-up">Live Telemetry</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-title">Max Water Level</div>
+                    <div class="kpi-value" id="kpi-water">32.4 cm</div>
+                    <div class="kpi-delta delta-up">HC-SR04 Check</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-title">Avg Response Latency</div>
+                    <div class="kpi-value">14ms</div>
+                    <div class="kpi-delta delta-up">Optimal Edge Range</div>
+                </div>
+            </div>
+            <div class="chart-section">
+                <div class="section-header">
+                    <div class="section-title">Regional Hazard Risk Trends (Real-Time Mesh)</div>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="liveTrendChart"></canvas>
+                </div>
+            </div>
+            <div class="table-section">
+                <div class="section-header">
+                    <div class="section-title">Live Node Telemetry Event Log</div>
+                    <div class="btn-toolbar">
+                        <button>Export CSV</button>
+                        <button>Filter</button>
+                        <button class="primary">+ New Dispatch</button>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>Node ID</th><th>Geographic Location</th><th>Primary Risk Metric</th><th>Edge Status</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Node-042</td>
+                            <td>Adyar River Bank</td>
+                            <td id="table-metric">Water Level Surge: 32.4 cm</td>
+                            <td><span id="table-status" class="status-pill status-red">CRITICAL</span></td>
+                        </tr>
+                        <tr>
+                            <td>Node-088</td>
+                            <td>Guindy Industrial</td>
+                            <td>Smoke Density: 412 ppm</td>
+                            <td><span class="status-pill status-yellow">WARNING</span></td>
+                        </tr>
+                        <tr>
+                            <td>Node-112</td>
+                            <td>Tambaram Sector 4</td>
+                            <td>Nominal Baseline</td>
+                            <td><span class="status-pill status-green">STABLE</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <script>
+        const ctx = document.getElementById('liveTrendChart').getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 320);
+        gradient.addColorStop(0, 'rgba(59, 130, 246, 0.4)');
+        gradient.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
+        const maxDataPoints = 30;
+        const trendChart = new Chart(ctx, {
+            type: 'line',
+            data: { labels: [], datasets: [{ data: [], borderColor: '#3b82f6', backgroundColor: gradient, borderWidth: 3, fill: true, tension: 0.4, pointRadius: 0 }] },
+            options: { responsive: true, maintainAspectRatio: false, animation: { duration: 400 }, scales: { y: { min: 0, max: 100 }, x: { display: false } }, plugins: { legend: { display: false } } }
+        });
+        setInterval(() => {
+            const risk = Math.floor(40 + Math.random() * 45);
+            const water = (30 + Math.random() * 5).toFixed(1);
+            document.getElementById('kpi-risk').innerText = risk;
+            document.getElementById('kpi-water').innerText = water + ' cm';
+            document.getElementById('table-metric').innerText = `Water Level Surge: ${water} cm`;
+            const badge = document.getElementById('table-status');
+            if (risk >= 80) { badge.className = "status-pill status-red"; badge.innerText = "CRITICAL"; }
+            else { badge.className = "status-pill status-green"; badge.innerText = "STABLE"; }
+            trendChart.data.labels.push(new Date().toLocaleTimeString());
+            trendChart.data.datasets[0].data.push(risk);
+            if (trendChart.data.labels.length > maxDataPoints) { trendChart.data.labels.shift(); trendChart.data.datasets[0].data.shift(); }
+            trendChart.update();
+        }, 2500);
+    </script>
+</body>
+</html>
