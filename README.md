@@ -11,6 +11,7 @@ VajraSense is an offline-first, multi-hazard environmental intelligence network:
 * **Edge AI Inference:** Field nodes process data locally on an ESP32 to calculate risk scores with zero cloud dependency.
 * **Infrastructure-Free Telemetry:** Bypasses disabled cellular networks by transmitting encrypted alerts via a peer-to-peer LoRa radio mesh.
 * **Tactical Command Dashboard:** The Gateway Hub acts as a localized Wi-Fi access point, serving a real-time risk dashboard to field responders during complete communication blackouts.
+<img width="445" height="312" alt="Screenshot 2026-11-29 215257" src="https://github.com/user-attachments/assets/7b565895-ab2f-43bb-a9ed-0ff82a4354bc" />
 
 ## 🛠️ Hardware & Tech Stack
 * **Compute:** ESP32 NodeMCU (30-pin)
