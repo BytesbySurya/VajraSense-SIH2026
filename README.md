@@ -20,7 +20,7 @@ VajraSense is an offline-first, multi-hazard environmental intelligence network:
 * **Frontend:** HTML5, CSS3, Chart.js
 
 ## 📁 Repository Structure
-* `/field-node` — Sensor and Edge AI code.
-* `/gateway-hub` — LoRa receiver and local web server code.
+* `VajraSense_FieldNode_AI_TX.ino` — Sensor and Edge AI code.
+* `VajraSense_GateWay_RX.ino` — LoRa receiver and local web server code.
 * `/web-dashboard` — Real-time web dashboard code.
-* `/hardware-schematics` — Pinout mapping and wiring diagrams.
+* `SIH2026-152668_TEAM FURIOUSS.pdf` — Pinout mapping and wiring diagrams.
